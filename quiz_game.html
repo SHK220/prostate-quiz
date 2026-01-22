@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>전립선암 퀴즈 챌린지</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap');
+        
+        body {
+            font-family: 'Nanum+Gothic', sans-serif;
+            background: linear-gradient(135deg, #f0f7ff 0%, #e0e7ff 100%);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateY(0);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .character-bounce {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .answer-reveal {
+            background: #dcfce7;
+            color: #166534;
+            border: 2px solid #22c55e;
+        }
+
+        .quiz-text {
+            line-height: 1.4;
+            word-break: keep-all;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 md:p-8">
+
+    <div id="app" class="w-full max-w-6xl h-full max-h-[90vh] glass-card flex flex-col relative overflow-hidden">
+        
+        <!-- Header -->
+        <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-blue-50 rounded-t-[2rem]">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 p-2 rounded-lg text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+                </div>
+                <h1 class="text-2xl font-bold text-blue-900">전립선암 치료 지식 퀴즈</h1>
+            </div>
+            <div id="progress" class="text-xl font-bold text-blue-600">
+                1 / 5
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col md:flex-row items-center justify-center p-8 gap-12">
+            
+            <!-- Character Section -->
+            <div class="w-full md:w-1/3 flex flex-col items-center justify-center space-y-4">
+                <div class="character-bounce">
+                    <!-- Cute Doctor Bear SVG -->
+                    <svg width="240" height="240" viewBox="0 0 200 200">
+                        <circle cx="100" cy="110" r="70" fill="#E2E8F0" /> <!-- Body -->
+                        <circle cx="100" cy="80" r="55" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2" /> <!-- Head -->
+                        <circle cx="65" cy="45" r="18" fill="#E2E8F0" /> <!-- Ear L -->
+                        <circle cx="135" cy="45" r="18" fill="#E2E8F0" /> <!-- Ear R -->
+                        <circle cx="80" cy="75" r="5" fill="#334155" /> <!-- Eye L -->
+                        <circle cx="120" cy="75" r="5" fill="#334155" /> <!-- Eye R -->
+                        <path d="M 90 95 Q 100 105 110 95" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round" /> <!-- Mouth -->
+                        <!-- Doctor Accessory -->
+                        <rect x="70" y="110" width="60" height="40" rx="5" fill="white" stroke="#3B82F6" stroke-width="2" />
+                        <path d="M 100 115 V 145 M 85 130 H 115" stroke="#EF4444" stroke-width="4" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <div class="bg-white border-2 border-blue-200 rounded-2xl p-4 shadow-sm relative">
+                    <p class="text-lg font-bold text-blue-800 text-center" id="speech-bubble">
+                        정답을 아는 분은 손을 들어주세요!
+                    </p>
+                    <div class="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-l-2 border-t-2 border-blue-200 rotate-45"></div>
+                </div>
+            </div>
+
+            <!-- Quiz Section -->
+            <div class="w-full md:w-2/3 flex flex-col justify-center space-y-8">
+                <div class="space-y-4">
+                    <span class="inline-block bg-blue-100 text-blue-700 px-4 py-1 rounded-full text-sm font-bold uppercase tracking-wider">Question</span>
+                    <h2 id="quiz-question" class="quiz-text text-3xl md:text-4xl font-extrabold text-slate-800 leading-tight">
+                        전립선암은 기대 여명과 상관없이 모두 치료를 시행한다. (O/X)
+                    </h2>
+                </div>
+
+                <!-- Answer Area (Hidden by default) -->
+                <div id="answer-box" class="hidden animate__animated animate__fadeInUp">
+                    <div class="answer-reveal p-8 rounded-2xl flex flex-col items-center justify-center text-center space-y-2">
+                        <span class="text-sm font-bold opacity-70 uppercase tracking-widest">Correct Answer</span>
+                        <div id="quiz-answer" class="text-4xl md:text-5xl font-black">
+                            X
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interaction Buttons -->
+                <div class="flex gap-4 pt-4">
+                    <button id="reveal-btn" onclick="revealAnswer()" class="btn-primary flex-1 bg-blue-600 text-white py-5 rounded-xl text-2xl font-bold hover:bg-blue-700 shadow-lg">
+                        정답 확인하기
+                    </button>
+                    <button id="next-btn" onclick="nextQuiz()" class="btn-primary hidden flex-1 bg-slate-800 text-white py-5 rounded-xl text-2xl font-bold hover:bg-slate-900 shadow-lg">
+                        다음 퀴즈로
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer / Credits -->
+        <div class="p-6 text-center text-slate-400 text-sm italic">
+            Prostate Cancer Awareness & Education Presentation
+        </div>
+    </div>
+
+    <!-- Start Overlay -->
+    <div id="start-overlay" class="fixed inset-0 bg-blue-600 flex flex-col items-center justify-center z-50 transition-all duration-500">
+        <div class="text-center space-y-8 p-8">
+            <h1 class="text-white text-6xl font-black animate__animated animate__pulse animate__infinite">QUIZ TIME!</h1>
+            <p class="text-blue-100 text-2xl">준비되셨나요? 클릭하여 시작하세요.</p>
+            <button onclick="startQuiz()" class="bg-white text-blue-600 px-12 py-5 rounded-full text-3xl font-black shadow-2xl hover:scale-110 transition-transform">
+                게임 시작!
+            </button>
+        </div>
+    </div>
+
+    <!-- Finish Overlay (Hidden) -->
+    <div id="finish-overlay" class="fixed inset-0 bg-white hidden flex-col items-center justify-center z-50">
+        <div class="text-center space-y-6">
+            <div class="text-8xl mb-4">🎉</div>
+            <h1 class="text-4xl font-bold text-slate-800">모든 퀴즈를 마쳤습니다!</h1>
+            <p class="text-xl text-slate-600">참여해주신 모든 분들께 감사드립니다.</p>
+            <button onclick="location.reload()" class="text-blue-600 font-bold border-b-2 border-blue-600">다시 시작하기</button>
+        </div>
+    </div>
+
+    <script>
+        const quizzes = [
+            {
+                q: "전립선암은 기대 여명과 상관없이 모두 치료를 시행한다. (O/X)",
+                a: "X",
+                speech: "정답은 무엇일까요? 손을 들어주세요!"
+            },
+            {
+                q: "전립선암 치료 방법 중 물리적이나 화학적으로 혈중 테스토스테론 수치를 거세 수준(50(nmol/L) 미만)으로 낮추는 것을 말하며, 일반적으로 약물 치료 방법 중 먼저 사용되는 이 방법은?",
+                a: "남성호르몬 박탈 요법 (ADT)",
+                speech: "주요 약제로는 데카펩틸, 디페렐린 등이 있죠!"
+            },
+            {
+                q: "전립선암 치료 중 ADT를 시행해 혈중 테스토스테론 수치가 거세 수준 미만으로 떨어졌는데도 암세포가 진행하는 경우를 무엇이라고 하나요?",
+                a: "거세저항성 (CRPC)",
+                speech: "빈칸에 들어갈 단어는 무엇일까요?"
+            },
+            {
+                q: "JW엔잘루타마이드의 작용 기전은 무엇인가요? (약물 계열)",
+                a: "안드로겐 수용체 차단(억제) 또는 안드로겐 신호 전달 억제",
+                speech: "주의! 남성호르몬 박탈 요법은 오답입니다."
+            },
+            {
+                q: "엔잘루타마이드는 EMBARK 임상에서 ADT 단독군 대비 병용요법군에서 전체 사망 위험을 몇 % 감소 시켰나요?",
+                a: "40%",
+                speech: "놀라운 수치네요! 숫자를 맞춰보세요."
+            }
+        ];
+
+        let currentIdx = 0;
+
+        function startQuiz() {
+            document.getElementById('start-overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('start-overlay').classList.add('hidden');
+            }, 500);
+        }
+
+        function revealAnswer() {
+            const answerBox = document.getElementById('answer-box');
+            answerBox.classList.remove('hidden');
+            document.getElementById('reveal-btn').classList.add('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+            
+            document.getElementById('speech-bubble').innerText = "정답입니다! 훌륭해요!";
+        }
+
+        function nextQuiz() {
+            currentIdx++;
+            
+            if (currentIdx >= quizzes.length) {
+                document.getElementById('finish-overlay').classList.remove('hidden');
+                document.getElementById('finish-overlay').classList.add('flex');
+                return;
+            }
+
+            // Update UI for next quiz
+            document.getElementById('progress').innerText = `${currentIdx + 1} / 5`;
+            document.getElementById('quiz-question').innerText = quizzes[currentIdx].q;
+            document.getElementById('quiz-answer').innerText = quizzes[currentIdx].a;
+            document.getElementById('speech-bubble').innerText = quizzes[currentIdx].speech;
+
+            // Reset visibility
+            document.getElementById('answer-box').classList.add('hidden');
+            document.getElementById('reveal-btn').classList.remove('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+        }
+
+        // Add keyboard support (Space or Right arrow for reveal/next)
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.code === 'ArrowRight') {
+                const revealBtn = document.getElementById('reveal-btn');
+                const nextBtn = document.getElementById('next-btn');
+                
+                if (!revealBtn.classList.contains('hidden')) {
+                    revealAnswer();
+                } else if (!nextBtn.classList.contains('hidden')) {
+                    nextQuiz();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
